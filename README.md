@@ -2,10 +2,10 @@
 
 > Your recipes, beautifully kept.
 
-A personal, shared family recipe book with photos, flexible ingredients and
-manual macros (per 100g). No login: anyone in the family with the link can
-read, add and edit. Web app at **bitebook.hxndev.com**, plus an Android app
-with full feature parity.
+A shared family recipe book for saving photos, flexible ingredient lists and
+nutrition values per 100 g. The web and Android apps use the same recipe collection.
+
+**Web app** [bitebook.hxndev.com](https://bitebook.hxndev.com)
 
 ## Apps
 
@@ -29,9 +29,9 @@ There is no database server. A **Google Apps Script web app**
   Google's image CDN
 
 The script is deployed as "execute as me / accessible to anyone", so the
-family needs no accounts. Reads are open; writes require a shared secret
-baked into the apps. The web app falls back to a local IndexedDB store when
-no API env vars are configured.
+family needs no accounts. Reads are open. The API checks a shared write token
+shipped in the web and Android clients, so anyone who obtains the token can write.
+The web app uses local IndexedDB when no API environment variables are configured.
 
 ## Getting started
 
