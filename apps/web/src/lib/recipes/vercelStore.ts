@@ -5,9 +5,8 @@ import { idbDelete, idbGetAll, idbPut } from "./idb";
  * Recipe store backed by the BiteBook Vercel Function and Blob store.
  */
 
-const API_URL =
-  (import.meta.env.VITE_BITEBOOK_API_URL as string | undefined) ||
-  "/api/recipes";
+// Keep reads and writes on this deployment, even with legacy Vercel env vars.
+const API_URL = "/api/recipes";
 const API_SECRET = import.meta.env.VITE_BITEBOOK_API_SECRET as
   string | undefined;
 
@@ -73,7 +72,7 @@ async function apiGet(params: Record<string, string>): Promise<unknown> {
 }
 
 async function apiPost(body: Record<string, unknown>): Promise<unknown> {
-  const res = await fetch(API_URL!, {
+  const res = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ secret: API_SECRET, ...body }),

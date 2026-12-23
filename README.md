@@ -44,11 +44,10 @@ pnpm lint       # both apps
 ## Environment
 
 Copy `.env.example` to `.env` in `apps/web` and `apps/mobile` and fill in the
-API URL and shared write secret:
+shared write secret and mobile API URL. The website always calls `/api/recipes` on its own origin.
 
 ```
 # apps/web/.env
-VITE_BITEBOOK_API_URL=/api/recipes
 VITE_BITEBOOK_API_SECRET=…
 
 # apps/mobile/.env
