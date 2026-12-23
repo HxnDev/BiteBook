@@ -1,4 +1,5 @@
 import type { Ingredient, Recipe, RecipeInput } from "./types";
+import { idbDelete, idbGetAll, idbPut } from "./idb";
 
 /**
  * Recipe store backed by the BiteBook Apps Script web app
@@ -60,6 +61,10 @@ function rowToRecipe(r: Row): Recipe {
 async function apiGet(params: Record<string, string>): Promise<unknown> {
   const res = await fetch(`${API_URL}?${new URLSearchParams(params)}`);
   if (!res.ok) throw new Error(`API request failed (${res.status})`);
+  const contentType = res.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) {
+    throw new Error("Recipe service returned an invalid response");
+  }
   const data = await res.json();
   if (data && typeof data === "object" && "error" in data) {
     throw new Error(String((data as { error: unknown }).error));
@@ -152,8 +157,27 @@ function inputToApi(input: RecipeInput) {
 }
 
 export async function listRecipes(): Promise<Recipe[]> {
-  const rows = (await apiGet({ action: "list" })) as Row[];
-  return rows.map(rowToRecipe);
+  try {
+    const rows = (await apiGet({ action: "list" })) as Row[];
+    const recipes = rows.map(rowToRecipe);
+    const remoteIds = new Set(recipes.map((recipe) => recipe.id));
+    const cached = await idbGetAll<Recipe>();
+    await Promise.all([
+      ...recipes.map((recipe) => idbPut(recipe)),
+      ...cached
+        .filter((recipe) => !remoteIds.has(recipe.id))
+        .map((recipe) => idbDelete(recipe.id)),
+    ]);
+    return recipes;
+  } catch {
+    const cached = await idbGetAll<Recipe>();
+    if (cached.length > 0) {
+      return cached.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    }
+    throw new Error(
+      "The recipe service is unavailable. Your recipes are still safely stored.",
+    );
+  }
 }
 
 export async function getRecipe(id: string): Promise<Recipe | undefined> {

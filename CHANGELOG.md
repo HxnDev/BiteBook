@@ -7,3 +7,4 @@
 - Updated the web recipe book with the matching editorial theme, four-column desktop cards, responsive grid and list views, favorites, and clearer library controls.
 - Fixed mobile category tabs so every label remains fully visible on compact screens.
 - Added optional ingredient pictures, with automatic food icons retained whenever no custom picture is set.
+- Kept the last successfully loaded web recipe library available during service outages and replaced the misleading empty-book screen with a clear retry message.

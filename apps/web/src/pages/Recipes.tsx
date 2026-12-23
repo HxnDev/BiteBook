@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Loader2,
+  AlertTriangle,
   Plus,
   Search,
   LayoutGrid,
@@ -43,7 +44,7 @@ function monthLabel(iso: string) {
 }
 
 export default function Recipes() {
-  const { data: recipes, isLoading } = useRecipes();
+  const { data: recipes, isLoading, error, refetch } = useRecipes();
   const deleteRecipes = useDeleteRecipes();
   const updateRecipe = useUpdateRecipe();
   const [query, setQuery] = useState("");
@@ -293,6 +294,26 @@ export default function Recipes() {
         {isLoading ? (
           <div className="grid min-h-[40svh] place-items-center">
             <Loader2 className="size-6 animate-spin text-primary" />
+          </div>
+        ) : error && !recipes ? (
+          <div className="grid min-h-[40svh] place-items-center rounded-3xl border border-dashed border-border bg-card/20 px-6 text-center">
+            <div>
+              <AlertTriangle className="mx-auto size-8 text-primary" />
+              <p className="mt-4 font-display text-2xl">
+                Recipe service unavailable
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                {error.message} Try again shortly or use a browser that has a
+                recent offline copy.
+              </p>
+              <Button
+                type="button"
+                className="mt-6"
+                onClick={() => void refetch()}
+              >
+                Try again
+              </Button>
+            </div>
           </div>
         ) : filtered.length === 0 ? (
           <EmptyState hasRecipes={(recipes?.length ?? 0) > 0} />

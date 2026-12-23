@@ -8,20 +8,21 @@ import {
   Loader2,
   ArrowRight,
   Plus,
+  AlertTriangle,
 } from "lucide-react";
 import { Page } from "@/components/layout/Page";
 import { Hero } from "@/components/hero/Hero";
 import { Reveal } from "@/components/Reveal";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useRecipes } from "@/hooks/recipes";
 import { per100g } from "@/lib/recipes/macros";
 import { stagger, fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
-  const { data: recipes, isLoading } = useRecipes();
+  const { data: recipes, isLoading, error, refetch } = useRecipes();
 
   const stats = useMemo(() => {
     const list = recipes ?? [];
@@ -48,6 +49,25 @@ export default function Home() {
         {isLoading ? (
           <div className="grid min-h-[30svh] place-items-center">
             <Loader2 className="size-6 animate-spin text-primary" />
+          </div>
+        ) : error && !recipes ? (
+          <div className="grid min-h-[30svh] place-items-center rounded-3xl border border-dashed border-border bg-card/20 px-6 text-center">
+            <div>
+              <AlertTriangle className="mx-auto size-8 text-primary" />
+              <p className="mt-4 font-display text-2xl">
+                Recipe service unavailable
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                {error.message}
+              </p>
+              <Button
+                type="button"
+                className="mt-6"
+                onClick={() => void refetch()}
+              >
+                Try again
+              </Button>
+            </div>
           </div>
         ) : (
           <>
