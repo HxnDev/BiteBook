@@ -1,7 +1,7 @@
 /**
- * CRUD against the BiteBook Apps Script backend (Google Sheets + Drive) —
+ * CRUD against the BiteBook Vercel Function and Blob store —
  * plain async functions, no React. Query/mutation hooks live in
- * src/hooks/use-recipes.ts. See backend/apps-script/Code.gs for the API.
+ * src/hooks/use-recipes.ts.
  */
 import * as FileSystem from "expo-file-system/legacy";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
@@ -11,9 +11,7 @@ const API_URL = process.env.EXPO_PUBLIC_BITEBOOK_API_URL;
 const API_SECRET = process.env.EXPO_PUBLIC_BITEBOOK_API_SECRET;
 
 if (!API_URL || !API_SECRET) {
-  throw new Error(
-    "Missing API config — copy apps/mobile/.env.example to apps/mobile/.env",
-  );
+  throw new Error("Missing BiteBook API configuration");
 }
 
 /** API row shape (snake_case). */
@@ -77,12 +75,11 @@ async function apiGet(params: Record<string, string>): Promise<unknown> {
   return parseResponse(await fetch(`${API_URL}?${query}`));
 }
 
-/** Content-Type stays text/plain: Apps Script cannot answer CORS preflights. */
 async function apiPost(body: Record<string, unknown>): Promise<unknown> {
   return parseResponse(
     await fetch(API_URL!, {
       method: "POST",
-      headers: { "Content-Type": "text/plain" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ secret: API_SECRET, ...body }),
     }),
   );
@@ -90,7 +87,7 @@ async function apiPost(body: Record<string, unknown>): Promise<unknown> {
 
 /**
  * Turns the form's image value into API fields. Newly picked photos are local
- * file URIs: resize + compress, then send as base64 for Drive upload. Remote
+ * file URIs: resize + compress, then send as base64 for Blob upload. Remote
  * URLs pass through, so saving without touching the photo never re-uploads.
  */
 async function imageFields(imageUrl: string | null): Promise<{

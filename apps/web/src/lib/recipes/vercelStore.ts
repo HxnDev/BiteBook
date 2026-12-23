@@ -2,18 +2,18 @@ import type { Ingredient, Recipe, RecipeInput } from "./types";
 import { idbDelete, idbGetAll, idbPut } from "./idb";
 
 /**
- * Recipe store backed by the BiteBook Apps Script web app
- * (Google Sheets for data, Google Drive for photos).
- * See backend/apps-script/Code.gs for the API contract.
+ * Recipe store backed by the BiteBook Vercel Function and Blob store.
  */
 
-const API_URL = import.meta.env.VITE_BITEBOOK_API_URL as string | undefined;
+const API_URL =
+  (import.meta.env.VITE_BITEBOOK_API_URL as string | undefined) ||
+  "/api/recipes";
 const API_SECRET = import.meta.env.VITE_BITEBOOK_API_SECRET as
   string | undefined;
 
-export const isApiConfigured = Boolean(API_URL && API_SECRET);
+export const isApiConfigured = true;
 
-/** API row shape (snake_case) — same as the old Supabase rows. */
+/** API row shape (snake_case). */
 interface Row {
   id: string;
   title: string;
@@ -72,14 +72,10 @@ async function apiGet(params: Record<string, string>): Promise<unknown> {
   return data;
 }
 
-/**
- * Writes go through POST. Content-Type must stay text/plain: Apps Script
- * cannot answer CORS preflights, and text/plain requests skip them.
- */
 async function apiPost(body: Record<string, unknown>): Promise<unknown> {
   const res = await fetch(API_URL!, {
     method: "POST",
-    headers: { "Content-Type": "text/plain" },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ secret: API_SECRET, ...body }),
   });
   if (!res.ok) throw new Error(`API request failed (${res.status})`);
@@ -92,7 +88,7 @@ async function apiPost(body: Record<string, unknown>): Promise<unknown> {
 
 /**
  * Splits the form's image value into API fields. Newly picked photos arrive
- * as compressed data URLs and are sent as base64 for Drive upload; existing
+ * as compressed data URLs and are sent as base64 for Blob upload; existing
  * remote URLs pass through untouched.
  */
 function imageFields(imageUrl: string | null): {

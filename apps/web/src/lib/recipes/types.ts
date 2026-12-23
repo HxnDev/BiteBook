@@ -46,7 +46,7 @@ export interface Recipe {
   description: string;
   category: Category;
   tags: string[];
-  /** Compressed data URL (freshly picked) or remote URL (Google Drive). */
+  /** Compressed data URL (freshly picked) or remote image URL. */
   imageUrl: string | null;
   ingredients: Ingredient[];
   instructions: string[];

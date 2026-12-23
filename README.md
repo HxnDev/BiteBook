@@ -11,27 +11,25 @@ nutrition values per 100 g. The web and Android apps use the same recipe collect
 
 This is a pnpm monorepo:
 
-| App | Path | Stack |
-|---|---|---|
-| Web | `apps/web` | Vite, React 18, Tailwind, Framer Motion, GSAP, R3F |
-| Mobile | `apps/mobile` | Expo (SDK 56), Expo Router, Reanimated |
+| App    | Path          | Stack                                              |
+| ------ | ------------- | -------------------------------------------------- |
+| Web    | `apps/web`    | Vite, React 18, Tailwind, Framer Motion, GSAP, R3F |
+| Mobile | `apps/mobile` | Expo (SDK 56), Expo Router, Reanimated             |
 
 Both share the same design language (ember & saffron on espresso) and the
 same backend.
 
-## Backend: Google Sheets + Drive
+## Backend: Vercel Functions + Blob
 
-There is no database server. A **Google Apps Script web app**
-(`backend/apps-script/Code.gs`) exposes a small JSON API that stores:
+The web and mobile apps share a Vercel Function at `/api/recipes`. Recipe data
+is stored as a versioned JSON snapshot in the connected **Vercel Blob** store,
+and newly uploaded recipe and ingredient photos are stored as public blobs.
 
-- recipe data in a **Google Sheet** ("BiteBook Data")
-- photos in a **Google Drive** folder (`BiteBook/Images`), served via
-  Google's image CDN
-
-The script is deployed as "execute as me / accessible to anyone", so the
-family needs no accounts. Reads are open. The API checks a shared write token
-shipped in the web and Android clients, so anyone who obtains the token can write.
-The web app uses local IndexedDB when no API environment variables are configured.
+The first read automatically seeds the store with the 26 recipes preserved from
+the previous backend. Reads are public. Writes require the shared API secret
+used by the existing clients. The web app also caches its last successful
+recipe response locally so a temporary service outage does not look like an
+empty recipe book.
 
 ## Getting started
 
@@ -46,31 +44,36 @@ pnpm lint       # both apps
 ## Environment
 
 Copy `.env.example` to `.env` in `apps/web` and `apps/mobile` and fill in the
-Apps Script deployment URL and API secret:
+API URL and shared write secret:
 
 ```
 # apps/web/.env
-VITE_BITEBOOK_API_URL=…/exec
+VITE_BITEBOOK_API_URL=/api/recipes
 VITE_BITEBOOK_API_SECRET=…
 
 # apps/mobile/.env
-EXPO_PUBLIC_BITEBOOK_API_URL=…/exec
+EXPO_PUBLIC_BITEBOOK_API_URL=https://bitebook.hxndev.com/api/recipes
 EXPO_PUBLIC_BITEBOOK_API_SECRET=…
 ```
 
-## Backend setup (one time)
+Vercel supplies `BLOB_STORE_ID` and a short-lived OIDC credential to connected
+deployments. The Blob SDK uses those automatically, so this server integration
+does not need a long-lived read-write token.
 
-1. Create a new project at script.google.com and paste in
-   `backend/apps-script/Code.gs`.
-2. Set `API_SECRET` to a long random string (`openssl rand -hex 24`).
-3. Run the `setup` function once to create the spreadsheet and Drive folders.
-4. Deploy → Web app → Execute as: Me, Who has access: Anyone. Use the `/exec`
-   URL in the env files above.
+## Backend setup
+
+1. Connect a public Vercel Blob store to the BiteBook Vercel project.
+2. Add `BITEBOOK_API_SECRET` in Vercel with the same value used by the web and
+   mobile clients. The server also accepts the existing `VITE_*` or
+   `EXPO_PUBLIC_*` secret during migration.
+3. Deploy the project. Opening `/api/recipes?action=list` once creates the
+   initial Blob snapshot when the store is empty.
 
 ## Deployment
 
-- **Web**: Vercel, configured by the root `vercel.json` (builds `apps/web`,
-  SPA rewrites). Set the two `VITE_*` env vars in the Vercel project.
+- **Web and API**: Vercel, configured by the root `vercel.json`. The web app
+  uses the same-origin `/api/recipes` endpoint, while Vercel provides rotating
+  Blob credentials to the server function.
 - **Mobile**: EAS builds (`apps/mobile/eas.json`). JS-only changes ship
   over-the-air: pushing to `main` triggers `.github/workflows/eas-update.yml`,
   which publishes an EAS Update to installed apps. Only native changes
@@ -84,16 +87,21 @@ apps/
   web/src/
     components/      layout, hero, motion primitives, recipe UI, ui kit
     hooks/           data hooks (TanStack Query), reduced-motion
-    lib/recipes/     types, macros, IndexedDB + Apps Script stores, api
+    lib/recipes/     types, macros, IndexedDB cache + Vercel API store
     pages/           routed pages (Home, Recipes, RecipeDetail, AddRecipe, …)
   mobile/src/
     app/             Expo Router routes (tabs, recipe/[id], edit/[id])
     components/      recipe UI + themed ui kit
     hooks/           TanStack Query hooks
     lib/             theme, recipes api + types
+api/
+  recipes.ts         Vercel Function shared by web and mobile
+server/
+  blob-recipes.ts    Blob persistence and image uploads
+  seed-recipes.ts    one-time bootstrap for the preserved recipe collection
 backend/
-  apps-script/       the Google Apps Script backend (deployed manually)
+  apps-script/       retired backend, kept only as migration history
 scripts/
   export-supabase.mjs        one-time migration (legacy, kept for reference)
-  import-to-apps-script.mjs  pushes a local export into the backend
+  import-to-apps-script.mjs  legacy Apps Script import helper
 ```

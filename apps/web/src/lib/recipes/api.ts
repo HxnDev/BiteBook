@@ -1,10 +1,9 @@
 import * as local from "./store";
-import * as remote from "./sheetsStore";
+import * as remote from "./vercelStore";
 
 /**
- * Single entry point for recipe data. Uses the Apps Script backend when
- * configured (env vars present), otherwise falls back to the local
- * IndexedDB store.
+ * Single entry point for recipe data. Production uses the Vercel API; the
+ * local IndexedDB implementation remains available as a reversible fallback.
  */
 const impl = remote.isApiConfigured ? remote : local;
 

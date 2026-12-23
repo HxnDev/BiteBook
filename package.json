@@ -7,11 +7,19 @@
     "dev": "pnpm --filter @bitebook/web dev",
     "mobile": "pnpm --filter @bitebook/mobile start",
     "build": "pnpm --filter @bitebook/web build",
-    "lint": "pnpm --filter @bitebook/web lint",
-    "typecheck": "pnpm -r typecheck"
+    "lint": "pnpm --filter @bitebook/web lint && pnpm --filter @bitebook/mobile lint",
+    "typecheck": "pnpm typecheck:api && pnpm -r typecheck",
+    "typecheck:api": "tsc --noEmit -p tsconfig.api.json"
   },
   "packageManager": "pnpm@11.9.0",
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
   }
 }
