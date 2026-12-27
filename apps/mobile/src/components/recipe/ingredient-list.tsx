@@ -1,11 +1,15 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Check, Square } from "lucide-react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Card } from "@/components/ui";
 import type { Ingredient } from "@/lib/recipes/types";
 import { font, type Palette } from "@/lib/theme";
-import { useThemedStyles } from "@/lib/theme-context";
+import { useTheme, useThemedStyles } from "@/lib/theme-context";
 
 export function IngredientList({ ingredients }: { ingredients: Ingredient[] }) {
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   return (
     <Card style={{ padding: 0 }}>
@@ -13,7 +17,24 @@ export function IngredientList({ ingredients }: { ingredients: Ingredient[] }) {
         <Text style={styles.empty}>No ingredients yet.</Text>
       ) : (
         ingredients.map((ing, i) => (
-          <View key={ing.id} style={[styles.row, i > 0 && styles.rowBorder]}>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: !!checked[ing.id] }}
+            onPress={() =>
+              setChecked((prev) => ({ ...prev, [ing.id]: !prev[ing.id] }))
+            }
+            key={ing.id}
+            style={[styles.row, i > 0 && styles.rowBorder]}
+          >
+            {checked[ing.id] ? (
+              <Check
+                color={colors.onPrimary}
+                size={19}
+                style={{ backgroundColor: colors.primary, borderRadius: 4 }}
+              />
+            ) : (
+              <Square size={19} color={colors.muted} />
+            )}
             <View style={styles.ingredientName}>
               <View style={styles.ingredientIcon}>
                 {ing.imageUrl ? (
@@ -29,13 +50,23 @@ export function IngredientList({ ingredients }: { ingredients: Ingredient[] }) {
                   </Text>
                 )}
               </View>
-              <Text style={styles.name}>{ing.name}</Text>
+              <Text
+                style={[
+                  styles.name,
+                  checked[ing.id] && {
+                    textDecorationLine: "line-through",
+                    color: colors.muted,
+                  },
+                ]}
+              >
+                {ing.name}
+              </Text>
             </View>
             <Text style={styles.qty}>
               {ing.quantity != null ? `${ing.quantity} ` : ""}
               {ing.unit !== "to taste" || ing.quantity == null ? ing.unit : ""}
             </Text>
-          </View>
+          </Pressable>
         ))
       )}
     </Card>
@@ -66,9 +97,9 @@ const createStyles = (colors: Palette) =>
     },
     row: {
       flexDirection: "row",
-      alignItems: "baseline",
+      alignItems: "center",
       justifyContent: "space-between",
-      gap: 12,
+      gap: 7,
       paddingHorizontal: 14,
       paddingVertical: 10,
     },
@@ -86,7 +117,7 @@ const createStyles = (colors: Palette) =>
       flex: 1,
       flexDirection: "row",
       alignItems: "center",
-      gap: 12,
+      gap: 7,
     },
     ingredientIcon: {
       width: 36,
@@ -98,7 +129,7 @@ const createStyles = (colors: Palette) =>
       overflow: "hidden",
     },
     ingredientImage: { width: "100%", height: "100%" },
-    ingredientEmoji: { fontSize: 20 },
+    ingredientEmoji: { color: colors.text, fontSize: 20 },
     qty: {
       color: colors.muted,
       fontFamily: font.medium,

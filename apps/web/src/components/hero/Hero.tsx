@@ -20,14 +20,16 @@ export function Hero() {
       {/* Animated backdrop */}
       <div className="absolute inset-0 -z-10">
         {reduced ? (
-          <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_70%_10%,#b94428_0%,#1a1310_45%,#0e0a08_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_70%_10%,var(--plate-0)_0%,var(--plate-2)_45%,var(--plate-4)_100%)]" />
         ) : (
           <Suspense
             fallback={
-              <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_70%_10%,#b94428_0%,#1a1310_45%,#0e0a08_100%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_70%_10%,var(--plate-0)_0%,var(--plate-2)_45%,var(--plate-4)_100%)]" />
             }
           >
-            <HeroCanvas />
+            <div className="absolute inset-0 opacity-20">
+              <HeroCanvas />
+            </div>
           </Suspense>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
@@ -41,7 +43,10 @@ export function Hero() {
           animate="show"
           className="max-w-4xl"
         >
-          <motion.div variants={fadeUp} className="mb-6 flex items-center gap-3">
+          <motion.div
+            variants={fadeUp}
+            className="mb-6 flex items-center gap-3"
+          >
             <span className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/40 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground backdrop-blur">
               <ChefHat className="size-3.5 text-primary" />
               Your personal recipe book

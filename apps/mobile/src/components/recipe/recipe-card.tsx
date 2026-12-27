@@ -1,19 +1,11 @@
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import {
-  Check,
-  CookingPot,
-  Flame,
-  Heart,
-  MoreHorizontal,
-} from "lucide-react-native";
+import { Check, CookingPot, Flame, Heart } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { CategoryPill } from "@/components/ui";
 import { sizedImage } from "@/lib/image";
 import { per100g, fmt } from "@/lib/recipes/macros";
 import type { Recipe } from "@/lib/recipes/types";
-import { font, radius, type Palette } from "@/lib/theme";
+import { plateColor, font, radius, type Palette } from "@/lib/theme";
 import { useTheme, useThemedStyles } from "@/lib/theme-context";
 
 /** Compact editorial card shared by the grid and list layouts. */
@@ -46,6 +38,7 @@ export function RecipeCard({
       }
       style={({ pressed }) => [
         styles.card,
+        { backgroundColor: plateColor(colors, recipe.id) },
         layout === "list" && styles.cardList,
         pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] },
         selectable && selected && styles.cardSelected,
@@ -67,31 +60,26 @@ export function RecipeCard({
             <CookingPot size={38} color={colors.primaryBorder} />
           </View>
         )}
-        <LinearGradient
-          colors={["rgba(11,16,14,0.03)", "rgba(11,16,14,0.48)"]}
-          style={StyleSheet.absoluteFill}
-        />
-        <CategoryPill category={recipe.category} small />
-        {!selectable && (
-          <Pressable
-            onPress={(event) => {
-              event.stopPropagation();
-              onToggleFavorite?.(recipe);
-            }}
-            hitSlop={8}
-            style={styles.favoriteButton}
-            accessibilityLabel={
-              recipe.isFavorite ? "Remove from favorites" : "Add to favorites"
-            }
-          >
-            <Heart
-              size={18}
-              color="#FFFFFF"
-              fill={recipe.isFavorite ? "#FFFFFF" : "transparent"}
-            />
-          </Pressable>
-        )}
       </View>
+      {!selectable && (
+        <Pressable
+          onPress={(event) => {
+            event.stopPropagation();
+            onToggleFavorite?.(recipe);
+          }}
+          hitSlop={8}
+          style={styles.favoriteButton}
+          accessibilityLabel={
+            recipe.isFavorite ? "Remove from favorites" : "Add to favorites"
+          }
+        >
+          <Heart
+            size={18}
+            color={recipe.isFavorite ? colors.primary : colors.text}
+            fill={recipe.isFavorite ? colors.primary : "transparent"}
+          />
+        </Pressable>
+      )}
 
       {selectable && (
         <View style={[styles.selectBadge, selected && styles.selectBadgeOn]}>
@@ -108,15 +96,15 @@ export function RecipeCard({
         <View style={styles.metaRow}>
           {macros?.calories != null && (
             <View style={styles.meta}>
-              <Flame size={12} color={colors.primaryBright} />
-              <Text style={styles.metaText}>{fmt(macros.calories)} kcal</Text>
+              <Flame size={12} color={colors.text} />
+              <Text style={styles.metaText}>
+                {fmt(macros.calories)} kcal/100g
+              </Text>
             </View>
           )}
-          <MoreHorizontal
-            size={17}
-            color={colors.muted}
-            style={styles.moreIcon}
-          />
+          {macros?.calories == null && (
+            <Text style={styles.metaText}>{recipe.category}</Text>
+          )}
         </View>
       </View>
     </Pressable>
@@ -126,27 +114,26 @@ export function RecipeCard({
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
     card: {
-      minHeight: 246,
-      borderRadius: radius.lg,
-      overflow: "hidden",
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.card,
-    },
-    cardList: {
-      minHeight: 126,
-      flexDirection: "row",
-    },
-    imageWrap: {
-      height: 164,
-      overflow: "hidden",
-      justifyContent: "flex-end",
+      flexGrow: 1,
       padding: 10,
+      borderRadius: radius.lg,
+      alignItems: "center",
+      gap: 10,
+      borderWidth: 2,
+      borderColor: "transparent",
     },
-    imageWrapList: {
-      width: 145,
-      height: 124,
+    cardList: { flexDirection: "row", paddingRight: 45 },
+    imageWrap: {
+      width: "69%",
+      aspectRatio: 1,
+      borderRadius: 999,
+      overflow: "hidden",
+      borderWidth: 3,
+      borderColor: "rgba(255,255,255,.7)",
+      backgroundColor: colors.card,
+      elevation: 4,
     },
+    imageWrapList: { width: 80 },
     cardSelected: {
       borderColor: colors.primary,
       borderWidth: 2,
@@ -174,14 +161,16 @@ const createStyles = (colors: Palette) =>
       borderColor: colors.primary,
     },
     body: {
-      flex: 1,
-      padding: 12,
-      gap: 8,
+      flexGrow: 1,
+      flexShrink: 1,
+      alignSelf: "stretch",
+      gap: 4,
       justifyContent: "center",
     },
     title: {
       color: colors.text,
       fontFamily: font.displaySemibold,
+      letterSpacing: -0.6,
       fontSize: 17,
       lineHeight: 21,
     },
@@ -196,20 +185,18 @@ const createStyles = (colors: Palette) =>
       gap: 4,
     },
     metaText: {
-      color: colors.muted,
+      color: colors.text,
       fontFamily: font.medium,
       fontSize: 12,
     },
     favoriteButton: {
       position: "absolute",
-      right: 10,
-      top: 10,
+      right: 0,
+      top: 0,
       width: 34,
       height: 34,
       borderRadius: radius.full,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "rgba(11,16,14,0.58)",
     },
-    moreIcon: { marginLeft: "auto" },
   });

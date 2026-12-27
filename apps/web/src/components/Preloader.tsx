@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { easeOutExpo } from "@/lib/motion";
 
-const WORDS = ["Preheating", "Plating up", "Folding in flavour", "Almost served"];
+const WORDS = [
+  "Preheating",
+  "Plating up",
+  "Folding in flavour",
+  "Almost served",
+];
 
 export function Preloader({ onDone }: { onDone: () => void }) {
   const [progress, setProgress] = useState(0);
@@ -54,7 +59,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-espresso-950"
+      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background"
       initial={{ opacity: 1 }}
       animate={exiting ? { y: "-100%" } : { y: 0 }}
       transition={{ duration: 0.9, ease: easeOutExpo }}

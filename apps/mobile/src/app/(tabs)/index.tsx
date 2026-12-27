@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import {
-  Beef,
-  BookOpen,
+  Heart,
+  Utensils,
   CheckSquare,
   ChevronDown,
   CookingPot,
@@ -13,7 +13,7 @@ import {
   Trash2,
   X,
 } from "lucide-react-native";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Alert,
   FlatList,
@@ -64,7 +64,7 @@ export default function RecipesScreen() {
   } = useRecipes();
   const deleteRecipes = useDeleteRecipes();
   const updateRecipe = useUpdateRecipe();
-  const searchRef = useRef<TextInput>(null);
+  const [favorites, setFavorites] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "All">("All");
   const [sort, setSort] = useState<Sort>("newest");
@@ -76,13 +76,13 @@ export default function RecipesScreen() {
   const stats = useMemo(() => {
     const list = recipes ?? [];
     return {
-      total: list.length,
       highProtein: list.filter((r) => (per100g(r)?.protein ?? 0) >= 15).length,
     };
   }, [recipes]);
 
   const filtered = useMemo(() => {
     let list = recipes ?? [];
+    if (favorites) list = list.filter((r) => r.isFavorite);
     const q = query.trim().toLowerCase();
     if (q)
       list = list.filter(
@@ -109,7 +109,7 @@ export default function RecipesScreen() {
           return a.createdAt < b.createdAt ? 1 : -1;
       }
     });
-  }, [recipes, query, category, sort]);
+  }, [recipes, query, category, sort, favorites]);
 
   function toggleSelect(id: string) {
     setSelected((prev) => {
@@ -153,20 +153,27 @@ export default function RecipesScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 14 }]}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>
-            Bite<Text style={styles.titleAccent}>Book</Text>
-          </Text>
-          <Text style={styles.subtitle}>Good food. A better you.</Text>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Text style={styles.title}>BiteBook</Text>
+            <Utensils color={colors.primary} size={23} strokeWidth={3} />
+          </View>
         </View>
         <View style={styles.headerActions}>
           <Pressable
-            onPress={() => searchRef.current?.focus()}
+            accessibilityLabel="Show favorites"
+            accessibilityState={{ selected: favorites }}
+            onPress={() => setFavorites((v) => !v)}
             style={styles.roundButton}
           >
-            <Search size={23} color={colors.muted} />
+            <Heart
+              size={22}
+              color={colors.primary}
+              fill={favorites ? colors.primary : "transparent"}
+            />
           </Pressable>
           <Pressable
+            accessibilityLabel="Add recipe"
             onPress={() => router.push("/add")}
             style={[styles.roundButton, styles.addButton]}
           >
@@ -174,24 +181,22 @@ export default function RecipesScreen() {
           </Pressable>
         </View>
       </View>
-      {!isLoading && (
-        <View style={styles.statsRow}>
-          <View style={styles.statPill}>
-            <BookOpen size={18} color={colors.primary} />
-            <Text style={styles.statValue}>{stats.total}</Text>
-            <Text style={styles.statLabel}>recipes</Text>
-          </View>
-          <View style={styles.statPill}>
-            <Beef size={18} color={colors.primary} />
-            <Text style={styles.statValue}>{stats.highProtein}</Text>
-            <Text style={styles.statLabel}>high protein</Text>
-          </View>
-        </View>
-      )}
+      <View style={styles.statsRow}>
+        <Text style={styles.subtitle}>
+          {favorites ? "Favorites" : "My cookbook"}
+        </Text>
+        {recipes && (
+          <Text style={styles.statLabel}>
+            {filtered.length} recipes
+            {stats.highProtein > 0 && !favorites
+              ? ` · ${stats.highProtein} high protein`
+              : ""}
+          </Text>
+        )}
+      </View>
       <View style={styles.searchBox}>
         <Search size={21} color={colors.muted} />
         <TextInput
-          ref={searchRef}
           value={query}
           onChangeText={setQuery}
           placeholder="Search recipes, tags, ingredients…"
@@ -212,12 +217,14 @@ export default function RecipesScreen() {
         contentContainerStyle={styles.chipRow}
       >
         <Chip
+          tab
           label="All"
           active={category === "All"}
           onPress={() => setCategory("All")}
         />
         {CATEGORIES.map((c) => (
           <Chip
+            tab
             key={c}
             label={c}
             active={category === c}
@@ -244,6 +251,7 @@ export default function RecipesScreen() {
           >
             {SORTS.map((s) => (
               <Chip
+                tab
                 key={s.value}
                 label={s.label}
                 active={sort === s.value}
@@ -415,15 +423,15 @@ const createStyles = (colors: Palette) =>
     title: {
       color: colors.text,
       fontFamily: font.displaySemibold,
-      fontSize: 34,
+      fontSize: 28,
+      letterSpacing: -1.3,
       lineHeight: 38,
     },
-    titleAccent: { color: colors.primary },
     subtitle: {
-      color: colors.muted,
-      fontFamily: font.regular,
-      fontSize: 14,
-      marginTop: 2,
+      fontFamily: font.displaySemibold,
+      fontSize: 22,
+      letterSpacing: -0.8,
+      color: colors.text,
     },
     headerActions: { flexDirection: "row", gap: 10 },
     roundButton: {
@@ -437,19 +445,14 @@ const createStyles = (colors: Palette) =>
       justifyContent: "center",
     },
     addButton: { backgroundColor: colors.primary, borderColor: colors.primary },
-    statsRow: { flexDirection: "row", gap: 9, marginBottom: 16 },
-    statPill: {
+    statsRow: {
       flexDirection: "row",
+      flexWrap: "wrap",
       alignItems: "center",
-      gap: 7,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.card,
-      borderRadius: radius.full,
-      paddingHorizontal: 15,
-      paddingVertical: 10,
+      justifyContent: "space-between",
+      gap: 4,
+      marginBottom: 10,
     },
-    statValue: { color: colors.text, fontFamily: font.bold, fontSize: 14 },
     statLabel: { color: colors.muted, fontFamily: font.medium, fontSize: 13 },
     searchBox: {
       flexDirection: "row",
@@ -458,15 +461,15 @@ const createStyles = (colors: Palette) =>
       backgroundColor: colors.input,
       borderRadius: radius.xl,
       paddingHorizontal: 16,
-      marginBottom: 14,
-      minHeight: 54,
+      marginBottom: 6,
+      minHeight: 46,
     },
     searchInput: {
       flex: 1,
       color: colors.text,
       fontFamily: font.regular,
       fontSize: 15,
-      paddingVertical: 14,
+      paddingVertical: 10,
     },
     chipRow: { gap: 8, paddingBottom: 10, alignItems: "center" },
     categoryScroll: { flexGrow: 0, flexShrink: 0, minHeight: 50 },

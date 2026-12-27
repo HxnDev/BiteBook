@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Loader2,
@@ -56,8 +56,11 @@ export default function Recipes() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const [params] = useSearchParams();
+  const favorites = params.has("favorites");
   const filtered = useMemo(() => {
     let list = recipes ?? [];
+    if (favorites) list = list.filter((r) => r.isFavorite);
     const q = query.trim().toLowerCase();
     if (q) {
       list = list.filter(
@@ -87,7 +90,7 @@ export default function Recipes() {
       }
     });
     return sorted;
-  }, [recipes, query, category, sort]);
+  }, [recipes, query, category, sort, favorites]);
 
   const grouped = useMemo(() => {
     if (!byMonth) return null;
@@ -150,46 +153,62 @@ export default function Recipes() {
 
   return (
     <Page>
-      <div className="container py-28 md:py-32">
-        <div className="mb-5 flex items-start justify-between gap-6">
-          <div>
-            <p className="mb-3 text-xs uppercase tracking-[0.3em] text-primary">
-              The book
-            </p>
-            <h1 className="font-display text-[clamp(2.4rem,6vw,4.5rem)] font-light leading-none">
-              Your recipes
+      <div className="container pb-24 pt-28">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="mr-auto">
+            <h1 className="flex items-center gap-3 font-display text-[clamp(1.8rem,5vw,4.5rem)] leading-none">
+              {favorites ? "Favorites" : "My cookbook"}
+              <svg
+                viewBox="0 0 70 76"
+                aria-hidden="true"
+                className="w-[1em] fill-none stroke-primary"
+                strokeWidth="4"
+                strokeLinecap="round"
+              >
+                <path d="M7 70L29 44C17 26 43 6 56 21S48 57 29 44M29 44Q32 25 55 21Q49 40 29 44M39 9l-2-6M51 9l4-7M62 14l6-4" />
+              </svg>
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Good food. A better you.
-            </p>
+            {recipes && (
+              <p className="mt-2 font-semibold">
+                {filtered.length} recipe{filtered.length === 1 ? "" : "s"}
+              </p>
+            )}
+          </div>
+          <div className="relative order-last w-full md:order-none md:w-72">
+            <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2" />
+            <Input
+              aria-label="Search recipes"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search recipes…"
+              className="rounded-full border-0 bg-secondary pl-12"
+            />
           </div>
           <Link
             to="/recipes/new"
-            className={cn(
-              buttonVariants({ size: "md" }),
-              "mt-1 hidden gap-2 rounded-xl md:inline-flex",
-            )}
+            className={cn(buttonVariants({ size: "md" }), "gap-2 rounded-2xl")}
           >
             <Plus className="size-4" /> Add Recipe
           </Link>
         </div>
 
-        {/* Controls */}
-        <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-center">
-          <div className="relative w-full lg:flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search recipes, tags, ingredients…"
-              className="pl-11"
-            />
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b">
+          <div className="no-scrollbar flex max-w-full items-center gap-4 overflow-x-auto">
+            {(["All", ...CATEGORIES] as const).map((c) => (
+              <Chip
+                key={c}
+                label={c}
+                active={category === c}
+                onClick={() => setCategory(c)}
+              />
+            ))}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-1 pb-2">
             <Select
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
-              className="w-44"
+              aria-label="Sort recipes"
+              className="w-32"
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -269,26 +288,6 @@ export default function Recipes() {
             </span>
           </div>
         )}
-
-        {/* Category chips */}
-        <div className="no-scrollbar mb-8 flex items-center gap-2 overflow-x-auto pb-1">
-          <Chip
-            label="All"
-            active={category === "All"}
-            onClick={() => setCategory("All")}
-          />
-          {CATEGORIES.map((c) => (
-            <Chip
-              key={c}
-              label={c}
-              active={category === c}
-              onClick={() => setCategory(c)}
-            />
-          ))}
-          <span className="ml-auto hidden shrink-0 text-sm text-muted-foreground md:block">
-            {filtered.length} recipes
-          </span>
-        </div>
 
         {/* Content */}
         {isLoading ? (
@@ -414,7 +413,7 @@ function Grid({
       animate="show"
       className={cn(
         "grid gap-5",
-        layout === "grid" ? "sm:grid-cols-2 lg:grid-cols-4" : "grid-cols-1",
+        layout === "grid" ? "sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1",
       )}
     >
       {recipes.map((r) => (
@@ -445,11 +444,12 @@ function Chip({
     <button
       onClick={onClick}
       className={cn(
-        "shrink-0 rounded-full border px-4 py-2 text-sm transition-colors",
+        "shrink-0 border-b-4 px-2 py-3 font-bold transition-colors",
         active
-          ? "border-primary/60 bg-primary/15 text-primary"
-          : "border-border text-muted-foreground hover:text-foreground",
+          ? "border-primary text-primary"
+          : "border-transparent hover:text-primary",
       )}
+      aria-pressed={active}
     >
       {label}
     </button>

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { categoryColors, font, radius, tint } from "@/lib/theme";
+import { font, radius, plateColor } from "@/lib/theme";
 import { useTheme } from "@/lib/theme-context";
 
 export function CategoryPill({
@@ -9,17 +9,22 @@ export function CategoryPill({
   category: string;
   small?: boolean;
 }) {
-  const { colors, scheme } = useTheme();
-  const color = categoryColors[category] ?? colors.muted;
+  const { colors } = useTheme();
   return (
     <View
       style={[
         styles.pill,
-        { backgroundColor: tint(color, scheme === "dark" ? 0.16 : 0.14) },
+        { backgroundColor: plateColor(colors, category) },
         small && styles.small,
       ]}
     >
-      <Text style={[styles.label, { color }, small && { fontSize: 10 }]}>
+      <Text
+        style={[
+          styles.label,
+          { color: colors.text },
+          small && { fontSize: 10 },
+        ]}
+      >
         {category}
       </Text>
     </View>

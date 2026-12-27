@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Browse My cookbook on web and mobile with colorful recipe cards, light and dark themes, and a Favorites view. Check off ingredients while cooking.
+
 - Fixed a website error that hid all 26 recipes even when the shared library was available.
 - Kept the shared recipe library and new recipe and ingredient photos available across web and mobile.
 - Redesigned the mobile recipe library with BiteBook's warmer gold-and-green theme, compact two-column cards, favorites, clearer filters, and switchable grid and list views.

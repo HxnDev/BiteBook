@@ -65,7 +65,7 @@ export default {
         xl: "calc(var(--radius) + 6px)",
       },
       fontFamily: {
-        display: ["'Fraunces'", "Georgia", "serif"],
+        display: ["'Nunito'", "system-ui", "sans-serif"],
         sans: ["'Inter'", "system-ui", "sans-serif"],
       },
       keyframes: {

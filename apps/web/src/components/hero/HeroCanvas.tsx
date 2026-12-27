@@ -66,7 +66,7 @@ const fragmentShader = /* glsl */ `
     vec3 col = mix(uColorA, uColorB, clamp(f * 1.7, 0.0, 1.0));
     col = mix(col, uColorC, clamp(length(r) * 0.85 - 0.1, 0.0, 1.0));
 
-    // warm ember hotspots
+    // pistachio hotspots
     col += uColorC * pow(clamp(f, 0.0, 1.0), 6.0) * 0.5;
 
     float vig = smoothstep(1.25, 0.15, length(uv - 0.5));
@@ -118,9 +118,9 @@ function Backdrop() {
       uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
       uRes: { value: new THREE.Vector2(1, 1) },
-      uColorA: { value: new THREE.Color("#0e0a08") },
-      uColorB: { value: new THREE.Color("#b94428") },
-      uColorC: { value: new THREE.Color("#f0a544") },
+      uColorA: { value: new THREE.Color("#C8F0E5") },
+      uColorB: { value: new THREE.Color("#1936F5") },
+      uColorC: { value: new THREE.Color("#DDF6AD") },
     }),
     [],
   );

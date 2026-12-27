@@ -4,11 +4,13 @@ import { font, radius, type Palette } from "@/lib/theme";
 import { useTheme, useThemedStyles } from "@/lib/theme-context";
 
 export function Chip({
+  tab = false,
   label,
   active,
   icon,
   onPress,
 }: {
+  tab?: boolean;
   label: string;
   active: boolean;
   icon?: ReactNode;
@@ -18,15 +20,30 @@ export function Chip({
   const styles = useThemedStyles(createStyles);
   return (
     <Pressable
+      accessibilityState={{ selected: active }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
         active && styles.active,
+        tab && {
+          borderWidth: 0,
+          borderRadius: 0,
+          borderBottomWidth: 3,
+          borderColor: active ? colors.primary : "transparent",
+          backgroundColor: "transparent",
+          paddingHorizontal: 9,
+        },
         pressed && { opacity: 0.8 },
       ]}
     >
       {icon}
-      <Text style={[styles.label, active && { color: colors.primary }]}>
+      <Text
+        style={[
+          styles.label,
+          tab && { fontFamily: font.bold, color: colors.text, fontSize: 15 },
+          active && { color: colors.primary },
+        ]}
+      >
         {label}
       </Text>
     </Pressable>

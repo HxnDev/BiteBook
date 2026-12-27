@@ -1,13 +1,10 @@
 import {
-  Fraunces_300Light,
-  Fraunces_400Regular,
-  Fraunces_600SemiBold,
-} from "@expo-google-fonts/fraunces";
-import {
   Inter_400Regular,
   Inter_500Medium,
   Inter_600SemiBold,
   Inter_700Bold,
+  Inter_800ExtraBold,
+  Inter_900Black,
   useFonts,
 } from "@expo-google-fonts/inter";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
@@ -121,9 +118,8 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    Fraunces_300Light,
-    Fraunces_400Regular,
-    Fraunces_600SemiBold,
+    Inter_800ExtraBold,
+    Inter_900Black,
   });
 
   useEffect(() => {

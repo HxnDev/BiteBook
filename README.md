@@ -16,7 +16,7 @@ This is a pnpm monorepo:
 | Web    | `apps/web`    | Vite, React 18, Tailwind, Framer Motion, GSAP, R3F |
 | Mobile | `apps/mobile` | Expo (SDK 56), Expo Router, Reanimated             |
 
-Both share the same design language (ember & saffron on espresso) and the
+Both share the same design language (pistachio, forest green and cobalt) and the
 same backend.
 
 ## Backend: Vercel Functions + Blob

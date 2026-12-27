@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Flame, Beef, Check, Heart, MoreHorizontal } from "lucide-react";
-import { RecipeImage } from "@/components/recipe/RecipeImage";
-import { Badge } from "@/components/ui/badge";
+import { Check, Heart } from "lucide-react";
+import { RecipeImage, plateColor } from "./RecipeImage";
 import { fmt, per100g } from "@/lib/recipes/macros";
 import { fadeUp } from "@/lib/motion";
 import type { Recipe } from "@/lib/recipes/types";
@@ -25,117 +24,85 @@ export function RecipeCard({
 }) {
   const p100 = per100g(recipe);
 
+  const list = layout === "list";
   const inner = (
     <>
       <div
         className={cn(
-          "relative overflow-hidden",
-          layout === "grid"
-            ? "aspect-[16/9]"
-            : "aspect-[16/10] md:min-h-40 md:w-72 md:shrink-0",
+          "overflow-hidden rounded-full border-4 border-white/70 shadow-[0_10px_16px_-5px_rgba(20,30,15,.32)] transition-transform group-hover:rotate-3 group-hover:scale-105",
+          list ? "size-20 shrink-0" : "mx-auto aspect-square w-[60%] max-w-60",
         )}
       >
-        <div className="h-full w-full transition-transform duration-700 group-hover:scale-105">
-          <RecipeImage
-            src={recipe.imageUrl}
-            alt={recipe.title}
-            seed={recipe.id}
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-        {selectable && (
-          <div
-            className={cn(
-              "absolute right-3 top-3 grid size-8 place-items-center rounded-full border-2 transition-all",
-              selected
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-white/70 bg-black/30 text-transparent backdrop-blur",
-            )}
-          >
-            <Check className="size-4" />
-          </div>
-        )}
-        <div className="absolute left-3 top-3">
-          <Badge variant="primary" className="backdrop-blur">
-            {recipe.category}
-          </Badge>
-        </div>
+        <RecipeImage src={recipe.imageUrl} alt="" />
       </div>
-
-      <div className="flex min-w-0 flex-1 flex-col justify-center p-4">
-        <h3 className="font-display text-lg leading-tight transition-colors group-hover:text-primary">
+      <div className={cn("min-w-0", list ? "pr-10" : "mt-2")}>
+        <h3 className="break-words font-display text-xl leading-tight md:text-2xl">
           {recipe.title}
         </h3>
-
-        {p100 ? (
-          <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <Flame className="size-3.5 text-primary" />
-              {fmt(p100.calories)} <span className="text-xs">kcal/100g</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Beef className="size-3.5 text-primary" />
-              {fmt(p100.protein, 1)}
-              <span className="text-xs">g P</span>
-            </span>
-            <MoreHorizontal className="ml-auto size-4" />
-          </div>
-        ) : (
-          <p className="mt-3 line-clamp-1 text-sm text-muted-foreground">
-            {recipe.description || "No macros yet"}
-          </p>
+        <p className="mt-1 text-sm font-medium">
+          {recipe.category}
+          {p100?.calories != null && ` · ${fmt(p100.calories)} kcal/100g`}
+          {p100?.protein != null && ` · ${fmt(p100.protein, 1)} g protein/100g`}
+        </p>
+        {list && recipe.description && (
+          <p className="mt-1 line-clamp-2 text-sm">{recipe.description}</p>
         )}
       </div>
     </>
   );
-
   const shell = cn(
-    "group overflow-hidden rounded-2xl border bg-card/70 transition-all duration-500",
-    layout === "list" && "md:flex",
+    "group flex h-full w-full rounded-3xl p-5 text-left transition-transform hover:-translate-y-1",
+    list ? "items-center gap-4" : "flex-col justify-between",
+    selectable && selected && "ring-4 ring-primary",
   );
-
-  if (selectable) {
-    return (
-      <motion.div variants={fadeUp}>
+  const style = { backgroundColor: plateColor(recipe.id) };
+  return (
+    <motion.div variants={fadeUp} className="relative min-w-0">
+      {selectable ? (
         <button
           type="button"
+          className={shell}
+          style={style}
+          aria-pressed={selected}
           onClick={() => onToggleSelect?.(recipe.id)}
-          className={cn(
-            shell,
-            "block w-full text-left",
-            selected
-              ? "border-primary/70 shadow-xl shadow-black/20"
-              : "border-border/60 hover:border-primary/40",
-          )}
         >
           {inner}
+          <span
+            className={cn(
+              "absolute right-4 top-4 grid size-7 place-items-center rounded-full border-2",
+              selected
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-current",
+            )}
+          >
+            {selected && <Check size={18} />}
+          </span>
         </button>
-      </motion.div>
-    );
-  }
-
-  return (
-    <motion.div variants={fadeUp} className="relative">
-      <Link
-        to={`/recipes/${recipe.id}`}
-        className={cn(
-          shell,
-          "block",
-          "border-border/60 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-black/20",
-        )}
-      >
-        {inner}
-      </Link>
-      <button
-        type="button"
-        onClick={() => onToggleFavorite?.(recipe)}
-        aria-label={
-          recipe.isFavorite ? "Remove from favorites" : "Add to favorites"
-        }
-        className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur transition-transform hover:scale-105"
-      >
-        <Heart className={cn("size-4", recipe.isFavorite && "fill-current")} />
-      </button>
+      ) : (
+        <>
+          <Link to={`/recipes/${recipe.id}`} className={shell} style={style}>
+            {inner}
+          </Link>
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(recipe)}
+              aria-pressed={recipe.isFavorite}
+              aria-label={
+                recipe.isFavorite ? "Remove from favorites" : "Add to favorites"
+              }
+              className="absolute right-2 top-2 grid size-11 place-items-center rounded-full hover:bg-card/40"
+            >
+              <Heart
+                className={cn(
+                  "size-6",
+                  recipe.isFavorite && "fill-primary text-primary",
+                )}
+              />
+            </button>
+          )}
+        </>
+      )}
     </motion.div>
   );
 }

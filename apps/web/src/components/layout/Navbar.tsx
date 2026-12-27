@@ -1,16 +1,28 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Moon, Search, Sun } from "lucide-react";
+import { Moon, Heart, Sun, BookOpen, House } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/useTheme";
 
-const LINKS = [
-  { to: "/", label: "Home", end: true },
-  { to: "/recipes", label: "Recipes" },
-];
-
 export function Navbar() {
+  const { pathname, search } = useLocation();
+  const favorites = new URLSearchParams(search).has("favorites");
+  const links = [
+    { to: "/", label: "Home", Icon: House, active: pathname === "/" },
+    {
+      to: "/recipes",
+      label: "My Recipes",
+      Icon: BookOpen,
+      active: pathname.startsWith("/recipes") && !favorites,
+    },
+    {
+      to: "/recipes?favorites",
+      label: "Favorites",
+      Icon: Heart,
+      active: favorites,
+    },
+  ];
   const { theme, toggle } = useTheme();
   const [scrolled, setScrolled] = useState(false);
 
@@ -26,67 +38,47 @@ export function Navbar() {
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.2, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4"
+      className="fixed inset-x-0 top-0 z-50 flex justify-center border-b bg-background/95 backdrop-blur"
     >
       <nav
         className={cn(
-          "flex w-full max-w-7xl items-center justify-between rounded-full border px-3 py-2 transition-all duration-500",
-          scrolled
-            ? "glass border-border/70 shadow-lg shadow-black/20"
-            : "border-transparent bg-transparent",
+          "container flex items-center justify-between gap-1 px-2 sm:px-6",
+          scrolled && "bg-background",
         )}
       >
         <Link
           to="/"
-          className="px-3 font-display text-lg tracking-tight"
-          data-cursor="hover"
+          className="flex items-center font-display text-xl sm:text-2xl md:text-4xl"
         >
-          Bite<span className="text-primary">Book</span>
+          BiteBook
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 32 44"
+            className="ml-1 w-4 sm:w-6 rotate-[24deg] fill-none stroke-primary md:w-8"
+            strokeWidth="5"
+            strokeLinecap="round"
+          >
+            <path d="M6 4v11q0 8 10 8t10-8V4M16 4v36" />
+          </svg>
         </Link>
-
-        <div className="hidden items-center gap-1 md:flex">
-          {LINKS.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.end}
-              className={({ isActive }) =>
-                cn(
-                  "relative rounded-full px-4 py-2 text-sm transition-colors",
-                  isActive
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-secondary"
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 32,
-                      }}
-                    />
-                  )}
-                  {l.label}
-                </>
+        <div className="flex gap-1 md:gap-6">
+          {links.map(({ to, label, Icon, active }) => (
+            <Link
+              key={to}
+              to={to}
+              aria-label={label}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-2 border-b-4 px-2 py-5 font-bold hover:text-primary",
+                active ? "border-primary" : "border-transparent",
               )}
-            </NavLink>
+            >
+              <Icon size={20} />
+              <span className="hidden md:inline">{label}</span>
+            </Link>
           ))}
         </div>
-
         <div className="flex items-center gap-2">
-          <Link
-            to="/recipes"
-            aria-label="Search recipes"
-            className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            <Search className="size-4" />
-          </Link>
           <button
             onClick={toggle}
             aria-label="Toggle theme"
@@ -99,7 +91,7 @@ export function Navbar() {
             )}
           </button>
           <span
-            className="grid size-9 place-items-center rounded-full border border-border text-xs text-muted-foreground"
+            className="hidden size-9 place-items-center rounded-full sm:grid border border-border text-xs text-muted-foreground"
             aria-label="Signed in as HS"
           >
             HS

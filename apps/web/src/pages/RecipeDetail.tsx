@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Copy, Loader2, Pencil, Trash2 } from "lucide-react";
 import { Page } from "@/components/layout/Page";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
-import { RecipeImage } from "@/components/recipe/RecipeImage";
+import { RecipeImage, plateColor } from "@/components/recipe/RecipeImage";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -54,24 +54,19 @@ export default function RecipeDetail() {
   return (
     <Page>
       {/* Hero */}
-      <section className="relative h-[56svh] min-h-[380px] w-full overflow-hidden">
-        <RecipeImage
-          src={recipe.imageUrl}
-          alt={recipe.title}
-          seed={recipe.id}
-          width={1600}
-          className="scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/10" />
-
-        <div className="container relative flex h-full flex-col justify-end pb-10">
-          <Link
-            to="/recipes"
-            className="absolute left-6 top-24 inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/50 px-4 py-2 text-sm text-foreground backdrop-blur transition-colors hover:bg-card md:left-8"
-          >
-            <ArrowLeft className="size-4" /> All recipes
-          </Link>
-
+      <section className="container grid items-center gap-7 pb-8 pt-24 md:grid-cols-2">
+        <div
+          style={{ backgroundColor: plateColor(recipe.id) }}
+          className="grid place-items-center rounded-3xl py-7"
+        >
+          <RecipeImage
+            src={recipe.imageUrl}
+            alt={recipe.title}
+            width={1000}
+            className="aspect-square h-auto w-2/3 max-w-80 rounded-full border-4 border-white/70 shadow-xl"
+          />
+        </div>
+        <div>
           <motion.div variants={stagger(0.08)} initial="hidden" animate="show">
             <motion.div variants={fadeUp} className="mb-4 flex flex-wrap gap-2">
               <Badge variant="primary">{recipe.category}</Badge>
@@ -83,7 +78,7 @@ export default function RecipeDetail() {
             </motion.div>
             <motion.h1
               variants={fadeUp}
-              className="max-w-3xl font-display text-[clamp(2.2rem,6vw,4.5rem)] font-light leading-[1] tracking-tight"
+              className="max-w-3xl font-display text-[clamp(2.2rem,6vw,4.5rem)] break-words leading-[1] tracking-tight"
             >
               {recipe.title}
             </motion.h1>
@@ -101,7 +96,7 @@ export default function RecipeDetail() {
 
       {/* Action bar */}
       <div className="sticky top-20 z-30 border-y border-border/50 bg-background/80 backdrop-blur">
-        <div className="container flex items-center gap-4 py-3">
+        <div className="container flex flex-wrap items-center gap-2 py-3">
           <Link
             to="/recipes"
             className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border text-sm text-muted-foreground transition-colors hover:text-foreground size-10 justify-center sm:size-auto sm:px-4 sm:py-2"
@@ -110,6 +105,16 @@ export default function RecipeDetail() {
             <ArrowLeft className="size-4" />
             <span className="hidden sm:inline">All recipes</span>
           </Link>
+          {recipe.instructions.length > 0 && (
+            <button
+              className={buttonVariants({ size: "sm" })}
+              onClick={() =>
+                document.getElementById("method")?.scrollIntoView()
+              }
+            >
+              Start cooking
+            </button>
+          )}
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() =>
@@ -117,7 +122,7 @@ export default function RecipeDetail() {
                   onSuccess: (r) => navigate(`/recipes/${r.id}`),
                 })
               }
-              className="hidden size-10 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground sm:grid"
+              className="grid size-10 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground sm:grid"
               aria-label="Duplicate recipe"
             >
               <Copy className="size-4" />
@@ -147,17 +152,30 @@ export default function RecipeDetail() {
             <h2 className="mb-6 font-display text-2xl">Ingredients</h2>
             <ul className="grid gap-px overflow-hidden rounded-2xl border border-border/60 bg-border/60 sm:grid-cols-2">
               {recipe.ingredients.map((ing) => (
-                <li
-                  key={ing.id}
-                  className="flex items-baseline justify-between gap-4 bg-background px-5 py-3.5"
-                >
-                  <span>{ing.name}</span>
-                  <span className="shrink-0 text-sm text-muted-foreground">
-                    {ing.quantity != null ? ing.quantity : ""}{" "}
-                    {ing.unit !== "to taste" || ing.quantity == null
-                      ? ing.unit
-                      : ""}
-                  </span>
+                <li key={ing.id} className="bg-card">
+                  <label className="flex cursor-pointer items-center gap-3 px-4 py-3">
+                    <input
+                      type="checkbox"
+                      className="peer size-5 shrink-0 accent-primary"
+                    />
+                    {ing.imageUrl && (
+                      <img
+                        src={ing.imageUrl}
+                        referrerPolicy="no-referrer"
+                        alt=""
+                        className="size-8 rounded-full object-cover"
+                      />
+                    )}
+                    <span className="flex-1 peer-checked:line-through peer-checked:opacity-60">
+                      {ing.name}
+                    </span>
+                    <span className="shrink-0 text-sm text-muted-foreground">
+                      {ing.quantity != null ? ing.quantity : ""}{" "}
+                      {ing.unit !== "to taste" || ing.quantity == null
+                        ? ing.unit
+                        : ""}
+                    </span>
+                  </label>
                 </li>
               ))}
               {recipe.ingredients.length === 0 && (
@@ -169,7 +187,7 @@ export default function RecipeDetail() {
           </div>
 
           {/* Method */}
-          <div>
+          <div id="method" className="scroll-mt-44">
             <h2 className="mb-6 font-display text-2xl">Method</h2>
             <ol className="grid gap-5">
               {recipe.instructions.map((step, i) => (
@@ -245,7 +263,12 @@ function MacroRow({
   set,
 }: {
   label: string;
-  set: { calories: number | null; protein: number | null; carbs: number | null; fat: number | null } | null;
+  set: {
+    calories: number | null;
+    protein: number | null;
+    carbs: number | null;
+    fat: number | null;
+  } | null;
 }) {
   return (
     <div>
@@ -269,7 +292,9 @@ function MacroRow({
 function Stat({ value, unit }: { value: string; unit: string }) {
   return (
     <div className="rounded-xl bg-background/50 py-2">
-      <div className="font-display text-lg tabular-nums leading-none">{value}</div>
+      <div className="font-display text-lg tabular-nums leading-none">
+        {value}
+      </div>
       <div className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">
         {unit}
       </div>

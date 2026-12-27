@@ -1,9 +1,7 @@
-/**
- * BiteBook design system.
- * Dark: warm gold on an herb-black canvas. Light: warm parchment and ink.
- */
+/** My cookbook — pistachio, cobalt and forest ink. */
 
 export type Palette = {
+  plates: readonly string[];
   background: string;
   backgroundRaised: string;
   card: string;
@@ -29,50 +27,52 @@ export type Palette = {
 
 export const palettes: { light: Palette; dark: Palette } = {
   dark: {
-    background: "#0B100E",
-    backgroundRaised: "#0F1512",
-    card: "#151B18",
-    cardElevated: "#1A211D",
-    border: "#303834",
-    borderStrong: "#48524D",
-    input: "#202724",
-    text: "#F7F1E8",
-    textSecondary: "#C9C7C1",
-    muted: "#A2A7A3",
-    faint: "#202723",
-    primary: "#F2C777",
-    primaryBright: "#FFD995",
-    onPrimary: "#161711",
-    primarySoft: "rgba(242,199,119,0.14)",
-    primaryBorder: "rgba(242,199,119,0.48)",
-    accent: "#D6613D",
-    accentSoft: "rgba(214,97,61,0.14)",
-    onAccent: "#FCF9F3",
-    destructive: "#E0684A",
-    destructiveSoft: "rgba(214,97,61,0.14)",
+    plates: ["#243F2E", "#493A20", "#352D50", "#492F30", "#163F40"],
+    background: "#0C1717",
+    backgroundRaised: "#101E1F",
+    card: "#152626",
+    cardElevated: "#1D3131",
+    border: "#2D4342",
+    borderStrong: "#54706B",
+    input: "#1D3030",
+    text: "#EFFFEF",
+    textSecondary: "#CDE4DA",
+    muted: "#A6BFB7",
+    faint: "#223735",
+    primary: "#9DB5FF",
+    primaryBright: "#B4C7FF",
+    onPrimary: "#071A40",
+    primarySoft: "#24365D",
+    primaryBorder: "#536CA9",
+    accent: "#FF9AA2",
+    accentSoft: "#43252E",
+    onAccent: "#300A10",
+    destructive: "#FF9AA2",
+    destructiveSoft: "#43252E",
   },
   light: {
-    background: "#FAF8F2",
-    backgroundRaised: "#FFFDF8",
+    plates: ["#DDF6AD", "#FFE998", "#E7DEFF", "#FFDCCF", "#C8F0E5"],
+    background: "#FCFAF6",
+    backgroundRaised: "#FFFEFA",
     card: "#FFFFFF",
-    cardElevated: "#F4F1E8",
-    border: "#DEDCD3",
-    borderStrong: "#C8C4B7",
-    input: "#EFEDE6",
-    text: "#18201C",
-    textSecondary: "#4F5752",
-    muted: "#7B827E",
-    faint: "#EEECE5",
-    primary: "#D9A94F",
-    primaryBright: "#E5B967",
-    onPrimary: "#171914",
-    primarySoft: "rgba(217,169,79,0.13)",
-    primaryBorder: "rgba(217,169,79,0.42)",
-    accent: "#E2542C",
-    accentSoft: "rgba(226,84,44,0.12)",
+    cardElevated: "#F4F3EC",
+    border: "#DDDFD4",
+    borderStrong: "#A9B7AE",
+    input: "#EEEFE5",
+    text: "#07351D",
+    textSecondary: "#254B37",
+    muted: "#506757",
+    faint: "#EFF1EB",
+    primary: "#1936F5",
+    primaryBright: "#1630DA",
+    onPrimary: "#FFFFFF",
+    primarySoft: "#E6EAFF",
+    primaryBorder: "#9DAAFF",
+    accent: "#B83446",
+    accentSoft: "#FFE8E9",
     onAccent: "#FFFFFF",
-    destructive: "#D6462E",
-    destructiveSoft: "rgba(214,70,46,0.12)",
+    destructive: "#B83446",
+    destructiveSoft: "#FFE8E9",
   },
 };
 
@@ -82,10 +82,9 @@ export const font = {
   medium: "Inter_500Medium",
   semibold: "Inter_600SemiBold",
   bold: "Inter_700Bold",
-  // Fraunces — display headings (the web app's serif identity)
-  displayLight: "Fraunces_300Light",
-  display: "Fraunces_400Regular",
-  displaySemibold: "Fraunces_600SemiBold",
+  displayLight: "Inter_900Black",
+  display: "Inter_800ExtraBold",
+  displaySemibold: "Inter_900Black",
 };
 
 export const radius = {
@@ -96,20 +95,8 @@ export const radius = {
   full: 999,
 };
 
-/** Accent tints per category for chips and card badges. */
-export const categoryColors: Record<string, string> = {
-  Desi: "#E8912A",
-  "High Protein": "#DB6B3D",
-  "Low Calorie": "#7FA35E",
-  "Meal Prep": "#5E89A3",
-  Quick: "#D9A144",
-  Dessert: "#C76E8D",
-  Other: "#9C8A76",
-};
-
-export function tint(hex: string, alpha = 0.15): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
+export function plateColor(colors: Palette, id: string) {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return colors.plates[hash % colors.plates.length];
 }
