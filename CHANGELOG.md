@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The website now opens directly to My Recipes, skipping the home page and intro animation.
 - Browse My cookbook on web and mobile with colorful recipe cards, light and dark themes, and a Favorites view. Check off ingredients while cooking.
 
 - Fixed a website error that hid all 26 recipes even when the shared library was available.

@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="relative border-t border-border/60 bg-card/30">
       <div className="container flex flex-col gap-8 py-14 md:flex-row md:items-end md:justify-between">
         <div>
-          <Link to="/" className="font-display text-3xl tracking-tight">
+          <Link to="/recipes" className="font-display text-3xl tracking-tight">
             Bite<span className="text-primary">Book</span>
           </Link>
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
@@ -13,11 +13,8 @@ export function Footer() {
           </p>
         </div>
         <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-          <Link to="/" className="transition-colors hover:text-foreground">
-            Home
-          </Link>
           <Link to="/recipes" className="transition-colors hover:text-foreground">
-            Recipes
+            My Recipes
           </Link>
           <Link to="/recipes/new" className="transition-colors hover:text-foreground">
             Add a recipe

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import {
   BrowserRouter,
+  Navigate,
   Routes,
   Route,
   useLocation,
@@ -12,9 +12,7 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingAddButton } from "@/components/layout/FloatingAddButton";
-import { Preloader } from "@/components/Preloader";
 
-import Home from "@/pages/Home";
 import Recipes from "@/pages/Recipes";
 import RecipeDetail from "@/pages/RecipeDetail";
 import AddRecipe from "@/pages/AddRecipe";
@@ -31,7 +29,15 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<Home />} />
+        <Route
+          path="/"
+          element={
+            <Navigate
+              replace
+              to={{ pathname: "/recipes", search: location.search, hash: location.hash }}
+            />
+          }
+        />
         <Route path="/recipes" element={<Recipes />} />
         <Route path="/recipes/new" element={<AddRecipe />} />
         <Route path="/recipes/:id/edit" element={<AddRecipe />} />
@@ -43,22 +49,9 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    document.body.style.overflow = loading ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [loading]);
-
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <AnimatePresence>
-          {loading && <Preloader onDone={() => setLoading(false)} />}
-        </AnimatePresence>
-
         <SmoothScroll>
           <Navbar />
           <AnimatedRoutes />

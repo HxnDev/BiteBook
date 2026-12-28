@@ -31,9 +31,9 @@ export function PlaceholderPage({
       </Reveal>
       <Reveal className="mt-10">
         <div className="flex flex-wrap items-center gap-4">
-          <Link to="/" className={buttonVariants({ variant: "outline" })}>
+          <Link to="/recipes" className={buttonVariants({ variant: "outline" })}>
             <ArrowLeft className="size-4" />
-            Back home
+            Back to My Recipes
           </Link>
           <span className="rounded-full border border-border/60 bg-card/40 px-4 py-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
             {phase}

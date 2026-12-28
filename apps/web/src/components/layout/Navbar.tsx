@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Moon, Heart, Sun, BookOpen, House } from "lucide-react";
+import { Moon, Heart, Sun, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -9,7 +9,6 @@ export function Navbar() {
   const { pathname, search } = useLocation();
   const favorites = new URLSearchParams(search).has("favorites");
   const links = [
-    { to: "/", label: "Home", Icon: House, active: pathname === "/" },
     {
       to: "/recipes",
       label: "My Recipes",
@@ -47,7 +46,7 @@ export function Navbar() {
         )}
       >
         <Link
-          to="/"
+          to="/recipes"
           className="flex items-center font-display text-xl sm:text-2xl md:text-4xl"
         >
           BiteBook
